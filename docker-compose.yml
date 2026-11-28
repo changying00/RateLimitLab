@@ -1,0 +1,22 @@
+services:
+  lab:
+    build: .
+    image: ratelimit-lab:latest
+    container_name: ratelimit-lab
+    restart: unless-stopped
+    ports:
+      - "${PORT:-8000}:8000"
+    environment:
+      # 单个 IP 在 WINDOW 秒内最多 LIMIT 次
+      LIMIT: "${LIMIT:-20}"
+      WINDOW: "${WINDOW:-60}"
+      # 超出后封禁多少秒
+      BAN_SECONDS: "${BAN_SECONDS:-60}"
+      # 封禁时返回的状态码（403 像国内站，429 更标准）
+      STATUS_CODE: "${STATUS_CODE:-403}"
+      # 1 = 信任 X-Forwarded-For（放在 Nginx/Caddy 后面时开）
+      TRUST_XFF: "${TRUST_XFF:-0}"
+      # /admin/reset 的令牌，留空则不需要
+      ADMIN_TOKEN: "${ADMIN_TOKEN:-}"
+      # 生成多少条假数据
+      ITEM_COUNT: "${ITEM_COUNT:-200}"
